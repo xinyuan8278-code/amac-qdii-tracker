@@ -22,13 +22,29 @@
 
   function fmt(d) { return d ? d : '—'; }
 
+  function matches(it, q) {
+    return (it.name || '').toLowerCase().indexOf(q) >= 0 ||
+      (it.mgr || '').toLowerCase().indexOf(q) >= 0 ||
+      (it.code || '').toLowerCase().indexOf(q) >= 0;
+  }
+
+  function searchAll(q) {
+    return (DATA.items || []).filter(function (it) { return matches(it, q); })
+      .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+  }
+
   function items() {
-    var list = (DATA.windows && DATA.windows[state.win]) || [];
     var q = state.q.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(function (it) {
-      return (it.name || '').toLowerCase().indexOf(q) >= 0 || (it.mgr || '').toLowerCase().indexOf(q) >= 0;
-    });
+    if (q) return searchAll(q);
+    return (DATA.windows && DATA.windows[state.win]) || [];
+  }
+
+  function hl(text) {
+    var q = state.q.trim();
+    var t = esc(text);
+    if (!q) return t;
+    var safe = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return t.replace(new RegExp('(' + safe + ')', 'gi'), '<mark>$1</mark>');
   }
 
   function groupBy(list) {
@@ -49,12 +65,12 @@
   function card(g) {
     var h = '<div class="card">';
     h += '<div class="card-head" role="button" tabindex="0" title="点击折叠 / 展开">';
-    h += '<span class="nm" title="' + esc(g.mgr) + '">' + esc(g.mgr) + '</span>';
+    h += '<span class="nm" title="' + esc(g.mgr) + '">' + hl(g.mgr) + '</span>';
     h += '<span class="n">' + g.products.length + '</span><span class="caret">▾</span></div>';
     h += '<div class="card-body">';
     g.products.forEach(function (p) {
       h += '<a class="item" href="' + esc(p.url) + '" target="_blank" rel="noopener" title="打开公示详情">';
-      h += '<div class="row1"><span class="name">' + esc(p.name) + '</span><span class="arrow">↗</span></div>';
+      h += '<div class="row1"><span class="name">' + hl(p.name) + '</span><span class="arrow">↗</span></div>';
       h += '<div class="row2"><span class="d">' + esc(fmt(p.date)) + '</span>';
       if (p.code) h += '<span class="c">编码 ' + esc(p.code) + '</span>';
       var note = p.extra && (p.extra['投资类型'] || p.extra['基金类型']);
@@ -77,7 +93,7 @@
     h += '<span class="hint">' + esc(hint) + '</span></div>';
     if (note) h += '<div class="note">' + note + '</div>';
     if (!groups.length) {
-      h += '<div class="empty">该周期内暂无新增记录</div>';
+      h += '<div class="empty">' + (state.q.trim() ? '没有匹配到相关产品' : '该周期内暂无新增记录') + '</div>';
     } else {
       h += '<div class="grid">';
       groups.forEach(function (g) { h += card(g); });
@@ -103,14 +119,18 @@
     var orgs = {};
     list.forEach(function (i) { orgs[i.mgr] = 1; });
     elOverview.innerHTML =
-      '<div class="stat"><div class="k">' + WLABEL[state.win] + '新增总数</div><div class="v">' + list.length + '<small>只</small></div></div>' +
+      '<div class="stat"><div class="k">' + (state.q.trim() ? '检索命中' : WLABEL[state.win] + '新增总数') + '</div><div class="v">' + list.length + '<small>只</small></div></div>' +
       '<div class="stat"><div class="k">私募 · 集合资管计划</div><div class="v">' + priv.length + '<small>只</small></div></div>' +
       '<div class="stat"><div class="k">公募 · QDII 基金</div><div class="v">' + pub.length + '<small>只</small></div></div>' +
       '<div class="stat"><div class="k">涉及机构</div><div class="v">' + Object.keys(orgs).length + '<small>家</small></div></div>' +
       '<div class="stat"><div class="k">其中 QDII-FOF</div><div class="v">' + list.filter(function (i) { return i.fof; }).length + '<small>只</small></div></div>';
 
     var h = '';
-    h += blockHead('一、私募 · 集合资产管理计划', priv, '中基协公示');
+    if (state.q.trim()) {
+      h += '<div class="searchmeta">检索「<b>' + esc(state.q.trim()) + '</b>」命中 <b>' + list.length +
+        '</b> 条 · 范围：全部备案记录（不限时间窗）</div>';
+    }
+    h += blockHead((state.q.trim() ? '' : '一、') + '私募 · 集合资产管理计划', priv, '中基协公示');
     h += subBlock('新增 QDII 集合资产管理计划', priv.filter(function (i) { return !i.fof; }),
       '券商资管 / 基金公司专户',
       '本板块为<b>非公开募集</b>的资产管理计划：券商资管集合计划，以及基金公司专户 / 子公司集合资管。' +
@@ -119,7 +139,7 @@
       '名称含 FOF / 基金中基金');
     h += '</div>';
 
-    h += blockHead('二、公募 · QDII 基金', pub, '按基金成立日');
+    h += blockHead((state.q.trim() ? '' : '二、') + '公募 · QDII 基金', pub, '按基金成立日');
     h += subBlock('新增 QDII 基金', pub.filter(function (i) { return !i.fof; }),
       '公开募集，已合并 A/C/人民币等份额',
       '此处为公开募集的 QDII 基金，按基金<b>成立日</b>归属；同一只基金的 A/C/T/人民币/美元等份额已合并为一条。');
@@ -219,6 +239,14 @@
   elQ.addEventListener('input', function (e) {
     state.q = e.target.value || '';
     render();
+  });
+
+  elQ.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      elQ.value = '';
+      state.q = '';
+      render();
+    }
   });
 
   (function initWin() {
