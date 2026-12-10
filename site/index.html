@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基金业协会QD新增追踪（月更）</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>基金业协会QD新增追踪</h1><span class="badge-m">月更</span>
+      <span class="sub">中国证券投资基金业协会公示数据 · 每月更新</span>
+    </div>
+    <div class="meta">
+      <span id="updated">数据更新中…</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabsbar">
+  <div class="wrap">
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-window="m1">近一月 <b id="cnt-m1">–</b></button>
+      <button class="tab" data-window="m3">近三月 <b id="cnt-m3">–</b></button>
+      <button class="tab" data-window="m6">近半年 <b id="cnt-m6">–</b></button>
+    </nav>
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="搜索产品 / 机构名称">
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <section class="overview" id="overview"></section>
+  <div id="content"></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>数据来源：中国证券投资基金业协会公示系统（证券公司集合资管产品、基金公司及子公司集合资管产品）；公募 QDII 基金取自天天基金公开数据。</p>
+    <p>口径：按产品<b>备案/成立日期</b>归属时间窗口；点击产品名称跳转至对应公示详情页。本页仅为公开信息汇编，不构成投资建议。</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
