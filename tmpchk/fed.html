@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美联储官员言论监测 | Fed Officials Watch</title>
+<style>
+:root {
+  --primary: #b91c1c;
+  --primary-dark: #991b1b;
+  --primary-bg: #fef2f2;
+  --primary-light: #fee2e2;
+  --text: #1f2937;
+  --text-light: #6b7280;
+  --text-soft: #9ca3af;
+  --border: #e5e7eb;
+  --border-soft: #f3f4f6;
+  --bg: #ffffff;
+  --bg-soft: #f9fafb;
+  --bg-dim: #fafafa;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-strong: 0 4px 12px rgba(185, 28, 28, 0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text); background: var(--bg); line-height: 1.6; font-size: 14px; word-break: break-word;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.site-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #ffffff; padding: 28px 28px 22px; border-radius: 12px; margin-bottom: 22px; box-shadow: var(--shadow-strong);
+}
+.site-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.3px; }
+.site-subtitle { font-size: 13px; opacity: 0.85; margin-bottom: 18px; font-weight: 400; }
+.header-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+.meta-item { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); padding: 10px 14px; border-radius: 6px; font-size: 13px; }
+.meta-item strong { display: block; font-size: 10.5px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; font-weight: 600; }
+.market-bg { background: rgba(255,255,255,0.95); border-left: 4px solid var(--primary); padding: 12px 16px; margin-top: 16px; border-radius: 4px; font-size: 13px; color: var(--text); }
+.market-bg strong { color: var(--primary-dark); display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+.market-bg p { margin-bottom: 6px; }
+.market-bg p:last-child { margin-bottom: 0; }
+.section { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.section-header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--primary-bg); }
+.section-header h2 { color: var(--primary); font-size: 17px; font-weight: 600; }
+.section-tag { background: var(--primary); color: #ffffff; font-size: 10.5px; padding: 3px 9px; border-radius: 4px; font-weight: 600; letter-spacing: 0.5px; }
+.section-note { font-size: 12px; color: var(--text-light); margin-left: auto; }
+.source-block { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+.source-block:last-child { margin-bottom: 0; }
+.source-title { display: flex; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+.source-index { background: var(--primary); color: #ffffff; font-size: 11px; font-weight: 700; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.source-name { font-size: 14.5px; font-weight: 600; color: var(--text); flex: 1; min-width: 200px; }
+.source-link { font-size: 12px; color: var(--primary); text-decoration: none; padding: 3px 10px; border: 1px solid var(--primary-light); border-radius: 4px; background: #ffffff; flex-shrink: 0; transition: background 0.15s; }
+.source-link:hover { background: var(--primary-bg); }
+.item { background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+.item:last-child { margin-bottom: 0; }
+.item-head { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: 12px; color: var(--text-light); gap: 8px; }
+.item-date { background: var(--primary-bg); color: var(--primary-dark); padding: 2px 8px; border-radius: 3px; font-weight: 600; font-size: 11.5px; }
+.item-speaker { color: var(--text); font-weight: 600; font-size: 12.5px; }
+.item-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.45; }
+.item-summary { font-size: 13px; color: var(--text); line-height: 1.55; margin-bottom: 6px; }
+.item-link { font-size: 12px; color: var(--primary); text-decoration: none; word-break: break-all; display: inline-block; }
+.item-link:hover { text-decoration: underline; }
+.empty { text-align: center; padding: 22px 16px; color: var(--text-light); font-style: italic; background: #ffffff; border: 1px dashed var(--border); border-radius: 6px; }
+.empty-icon { font-size: 26px; margin-bottom: 6px; opacity: 0.35; font-style: normal; }
+.empty-text { font-size: 13px; }
+.error { background: var(--primary-bg); border: 1px solid var(--primary-light); color: var(--primary-dark); padding: 12px 14px; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.error strong { font-weight: 700; margin-right: 6px; display: inline-block; }
+.section-dim { background: var(--bg-dim); border-color: var(--border); opacity: 0.92; }
+.section-dim .section-header { border-bottom-color: var(--border); }
+.section-dim .section-header h2 { color: var(--text-light); }
+.section-dim .section-tag { background: var(--text-light); }
+.section-dim .source-block { background: #ffffff; opacity: 0.95; }
+.source-note { margin-top: 10px; font-size: 12px; color: var(--text-light); line-height: 1.55; }
+.sub-divider { margin: 12px 0 8px; padding: 6px 10px; background: var(--border-soft); border-left: 3px solid var(--primary); font-size: 12px; color: var(--text-light); border-radius: 3px; }
+.sub-divider:first-child { margin-top: 0; }
+.site-footer { margin-top: 28px; padding: 18px 0 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-light); text-align: center; }
+.footer-row { margin-bottom: 5px; }
+.footer-row strong { color: var(--text); font-weight: 600; }
+@media (max-width: 768px) {
+  .container { padding: 14px; }
+  .site-header { padding: 20px; }
+  .site-header h1 { font-size: 20px; }
+  .header-meta { grid-template-columns: 1fr; }
+  .section { padding: 16px; }
+  .source-name { min-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="site-header">
+    <h1>美联储官员言论监测 | Fed Officials Watch</h1>
+    <div class="site-subtitle">华泰期货国际业务部 · 跨境业务政策雷达 · 自动化每日扫描</div>
+    <div class="header-meta">
+      <div class="meta-item"><strong>监测窗口（GMT+8）</strong>2026-12-05 07:00 → 2026-12-06 07:00（= 美东 12-04 18:00 → 12-05 18:00 EST，即周五收盘后 1 小时至周六 18:00）。单日跨周末窗口，与上期（12-05 期，覆盖至 12-05 07:00）终点严格衔接，无缺口</div>
+      <div class="meta-item"><strong>生成时间（GMT+8）</strong>2026-12-06 08:47（自动执行，较 07:00 延后约 1 小时 47 分）。上期 12-05 10:58 成功发布；主级 2 条（特朗普 2，均出自 12/4 19:00 ET 里根国防论坛演讲）；议息静默期第 8 日，7 源均返回（AP 除外）；理事会连续第五日零演讲、12/5 零新闻稿</div>
+      <div class="meta-item"><strong>数据源结构</strong>7 块：Fed.gov／地区联储／CNBC／财政部／特朗普／AP News／NPR</div>
+      <div class="meta-item"><strong>资质过滤</strong>主级（Fed 官网 0 + 地区联储 0 + CNBC 0 + 财政部 0 + 特朗普 2 + NPR 0）共 2 条；降级补位级未启用（主级非空）</div>
+    </div>
+    <div class="market-bg"><strong>市场背景</strong>
+<p><b>① 窗口形态：周末 + 议息静默期第 8 日，美联储与数据双双归零；唯一政策事件落在窗口起点后 1 小时——特朗普里根国防论坛主旨演讲</b>——本期窗口为 GMT+8 <b>12-05 07:00 → 12-06 07:00</b>（= 美东 <b>12-04 18:00 → 12-05 18:00 EST</b>，即<b>周五收盘后 1 小时至周六 18:00</b>）。<b>理事会 Speeches 最新仍为 12/1 bowman20261201a，静默期内连续第五日零演讲</b>；<b>Press Releases 12/5 零发布</b>（最新为 12/4 的 FFIEC 评级体系修订与 First Bancorp 并购批准，均非货币类）；<b>Calendar 12/5 无条目</b>。<b>12/5 为周六：美股、美债、商品均无交易，劳工统计局与商务部无数据发布，故本期不存在任何新的市场读数——所有价格一律沿用 12/4 收盘</b>。<b>唯一的政策事件是 12/4 16:00 PT（= 19:00 ET）特朗普在加州西米谷里根总统图书馆「里根国防论坛」的开幕主旨演讲</b>——<b>该时点晚于上期窗口终点（12/4 18:00 ET）整 1 小时，故属本期；这也暴露了上期「周六近零」预判之外的结构性盲区：<u>西海岸下午场次换算后落入次一窗口</u></b>。</p><p><b>② 政策利率与 12 月定价：3.75%–4.00%；加息已成「100% 事件」，25bp 约 94%–96%，分歧全部转移到 2027 年点阵</b>——现行联邦基金目标区间 <b>3.75%–4.00%</b>（9 月加息 25bp 至该区间；10/28 维持，投票 <b>10–2</b>，库克与克利夫兰联储主席哈马克持异议、主张再加 25bp）。<b>本窗口三个口径并列、不调和</b>：<b>CME FedWatch 显示 12 月加息概率 100%，其中 25bp 95.6%、50bp 4.4%</b>（12/5 口径）；<b>CNBC 债市口径为 25bp 逾 94%、50bp 约 6%</b>；<b>新华财经引 FedWatch 为 25bp 96.9%</b>。<b>彭博调查（12/6 披露）</b>：<b>近乎全部受访经济学家预期 12/8–9 加息 25bp 至 4.00%–4.25%，明年 3 月再加一次后按兵不动</b>；<b>点阵中位数预计 2027 年至少加息一次、少数官员两次</b>；<b>市场定价更紧，反映明年年中前再升约两次</b>；<b>近八成经济学家认为通胀风险偏上行</b>。<b>路径端：与会议日期挂钩的 OIS 到 2027 年 7 月累计加息约 80bp（12/4 为 88bp），2027 年定价由三次降为两次</b>。<b>对跨境头寸的含义：12/9 的 25bp 已不携带价格信息，唯一可交易变量是 SEP 点阵与沃什记者会对「2027 是否两次封顶」的措辞；若点阵中位数给到两次以上，2Y 与 5Y 中段将首当其冲。</b></p><p><b>③ 债市：周末休市，读数冻结在 12/4 收盘；本周形态为「周一熊陡 → 周四回撤」的四日序列</b>——<b>CNBC 债市页周末未更新（Last Updated Fri Dec 4 7:00 PM EST）</b>：<b>10Y 5.016%（-6bp）、2Y 4.806%（-5.6bp）、30Y 5.373%（-4.5bp）、5Y 4.855%（-6.6bp）、3Y 4.824%（-6.8bp）、1Y 4.668%（-2.9bp）、6M 4.518%（-0.7bp）、3M 4.325%、1M 4.168%</b>。<b>四日序列</b>：<b>12/1 各期限 +10～13bp 的熊陡（5Y +12.35bp、3Y +11.24bp 大于 2Y +8.75bp、30Y +7.91bp）→ 12/2 增量趋零（-0.2～+0.4bp）→ 12/3 再上行 1～2bp → 12/4 回落 4～6bp</b>。<b>判读：10Y 在 5% 上方的第四个交易日以回撤收场，2Y 盘中曾下破 4.78%、日内降约 10bp，但全周净变动有限，属「高位盘整」而非趋势反转</b>。<b>周末无交易意味着本期不存在新的价格信号；下周 12/9 10Y 与 12/11 30Y 拍卖才是检验期限溢价的首个窗口</b>——<b>若拍卖尾部走阔而 2Y 同步下行，即为「加息落地 + 长端质疑」的组合，对跨境套息不利。</b></p><p><b>④ 数据与日程：本窗口零数据；下周为「决议 + CPI」双核，且 12/10 CPI 落在决议之后一日</b>——<b>本窗口（12/4 18:00 → 12/5 18:00 ET）无任何官方数据发布</b>。<b>下窗口日程（美东时间）</b>：<b>12/7 15:00 G.19 消费信贷、16:15 H.10</b>；<b>12/8 NFIB 小企业信心、纽约联储 1 年通胀预期</b>；<b>12/9 14:00 FOMC 声明 + SEP、14:30 沃什记者会、10 年期国债拍卖</b>（GMT+8 12/10 03:00／03:30）；<b>12/10 08:30 11 月 CPI（GMT+8 21:30）、当周初请</b>；<b>12/11 30 年期拍卖、H.R. 6500 拨款到期、14:00 沃勒（支付，大西洋理事会跨大西洋地缘经济论坛·迈阿密）、14:15 库克（金融稳定，NYABE 对话·纽约）</b>；<b>12/30 14:00 纪要</b>。<b>注意：12/10 的 CPI 不改变 12/9 已公布的决议，却会立刻重定价 2027 年路径——这是本周期唯一「决议后再校准」的窗口，跨年头寸宜按两段事件而非单点配置。</b></p><p><b>⑤ 地缘与能源：里根论坛把「关税—战争」两条线并置；能源与关税仍是通胀的主要上行源</b>——<b>特朗普在演讲中把关税定义为「战争与和平」谈判的筹码</b>（见 05 块引语），<b>并称对伊战事可「随时终结」、目前「正努力友善」</b>；<b>他同时声称过去一个月油价下跌 27%（仅见于其演讲，本页未独立核实）</b>。<b>可核的市场读数（12/4 收盘、周末冻结）</b>：<b>Brent 91.63（-1.41%）、WTI 83.15（-1.43%）</b>，<b>Brent 全周累涨近 1%、WTI 微跌 0.08%</b>；<b>10 月 PCE 3.8%、核心 PCE 3.3%（2023 年末以来最高），克利夫兰联储估计 11 月核心约 3.4%</b>——<b>能源与关税两条成本线均未消退，这是「加息路径难下修」的根本约束，也是本期与「弱非农 → 应降息」叙事之间无法调和的张力。</b><b>另须并列：对伊战事已进入第 10 个月，且中期选举后民主党将于 1 月掌控两院，1.5 万亿美元国防预算的立法路径因此比演讲本身更不确定。</b></p><p><b>⑥ 股市与 AI：周五收盘构成「数据弱但估值杀」的组合；周末无新价格</b>——<b>12/4 收盘</b>：<b>道指 50,760.79（-0.77%）、标普 500 7,297.07（-1.47%）、纳指 24,186.78（-2.37%）、VIX 21.67（+17.39%）</b>；<b>周线三大指数基本走平（纳指 +0.24%、标普 -0.01%、道指 -0.03%）</b>；<b>费城半导体指数 -6.4%、英伟达 -7.81%（10-Q 推迟、内控重大缺陷、董事会调查黄仁勋，市值蒸发逾 2,800 亿美元）</b>；<b>标普较 10/6 历史高点回落约 7%、年内仍涨约 7%</b>。<b>结构含义：指数跌幅远大于弱非农所隐含的幅度，主因是 AI 板块的个股事件；而 AI 资本开支恰是当前增长与通胀的共同来源——这使「降息救估值」与「加息压通胀」在同一组资产上互相拉扯。</b><b>本期唯一新增的 AI—就业证据（CNBC 12/5 08:00 ET）</b>：<b>Evercore ISI 测算 AI 现可完成美国普通岗位工作的 49%（2023 年为 32%），但实际完成度仍接近 32%</b>；<b>ADP 与斯坦福数据：AI 高暴露职业薪资单同比 -0.8%、低暴露职业 +0.3%</b>；<b>该稿被引者为 ADP 首席经济学家 Nela Richardson 与 Indeed 研究主管 Laura Ullrich，均非美联储官员，不入条。</b></p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="section-header">
+      <h2>主级：美联储官员 / 地区联储主席 / 美国财政部 / 特朗普（总统）公开表述</h2>
+      <span class="section-tag">PRIMARY</span>
+      <span class="section-note">2 条 · Fed 官网 0 ／ 地区联储 0 ／ CNBC 0 ／ 财政部 0 ／ 特朗普 2 ／ NPR 0（议息静默期第 8 日；理事会连续第五日零演讲、12/5 零新闻稿；地区联储无主席场次；财政部 12/5 零发布；总统 2 条均出自 12/4 19:00 ET 里根国防论坛演讲）</span>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">01</span>
+        <span class="source-name">美联储官网（News / Speeches / Testimony / Calendar）</span>
+        <a class="source-link" href="https://www.federalreserve.gov/newsevents/speeches.htm" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-text">窗口内无符合资质的新增内容</div>
+      </div>
+      <div class="source-note"><b>本块零计条，属「结构性零条」——四处列表已分别核过，静默期机制可解释全部空值。</b><b>(a) Speeches／Testimony 列表</b>：最新一条仍为 <b>12/1《Supervision and Regulation》（bowman20261201a）</b>（众议院金融服务委员会《Oversight of Prudential Regulators》听证，已于 12-02 期判定不计条）；其下为 <b>11/25 bowman20261125a、11/20 库克与沃勒、11/19 杰斐逊</b>。<b>12/2–12/5 连续第五日无新增演讲或证词。</b><b>(b) Press Releases</b>：<b>最新为 12/4 两份——other20261204a《FFIEC finalizes changes to financial institutions rating system》、orders20261204a《approval of application by First Bancorp》，均非货币类；12/5 零发布</b>；<b>Monetary Policy 类最新仍为 11/24 monetary20261124a（10/19 与 10/28 贴现率会议纪要）</b>。<b>(c) Calendar</b>：<b>12/4 CP 13:00、H.15 16:15、H.8 16:15 ET</b>（三项均在窗口起点之前，属常规统计发布、无政策含量）；<b>12/5 无条目（周六）</b>；<b>12/7 为 CP／G.19／H.10／H.15</b>。<b>(d) 决议日程（日历口径复核）</b>：<b>12/8–9 两日会议，12/9 14:00 ET 声明 + SEP、14:30 ET 记者会</b>（GMT+8 12/10 03:00／03:30）；<b>12/10 12:00 Z.1</b>；<b>12/11 14:00 沃勒「Discussion — Payments」（大西洋理事会 2026 跨大西洋地缘经济论坛，迈阿密）、14:15 库克「Continuous Improvement in Financial Stability Analysis」（NYABE 对话，纽约）</b>；<b>12/30 14:00 纪要（12/8–9 会议）</b>。<b>(e) 结论</b>：<b>静默期第 8 日，美联储对 11 月非农（-6,000）与总统的降息喊话均未作任何回应，亦无任何官员场次——这是制度性结果，不是抓取缺失</b>；<b>本页据此不将任何「美联储如何看待弱就业」或「美联储如何看待总统施压」的表述归因于美联储</b>。<b>(f) 沿用判据</b>：Calendar 页只展示「当日及以后」，<b>跨窗口复核须依赖 Speeches／Press Releases 列表，不能依赖日历回看</b>；<b>12/11 两场为静默期结束后首两场，须在标题层面即区分主题——沃勒为支付、库克为金融稳定，均非直接的利率场次，不可预先当作政策信号。</b></div>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">02</span>
+        <span class="source-name">地区联储主席表态（经路透 / CNBC / 彭博报道）</span>
+        <a class="source-link" href="https://www.newyorkfed.org/newsevents/speeches" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-text">窗口内无符合资质的新增内容</div>
+      </div>
+      <div class="source-note"><b>本块零计条：纽约联储演讲索引仍止于 12/4，主席条目仍止于 11/23，本窗口无任何新增。</b><b>(a) 索引事实</b>：<b>最新条目为 12/4《Ethical Artificial Intelligence: A Macroeconomic Perspective》（ath261204），讲者为研究部主任兼研究与统计组主管 Kartik Athreya</b>——<b>非地区联储主席、亦非理事，已于 12-05 期判定不计条；本期索引未再前移，故本期无任何新主体</b>。<b>(b) 主席层面</b>：<b>威廉姆斯最近一场仍为 11/23《The Economic Mixdown》（wil261123）</b>；<b>11/24–12/5 无任何地区联储主席场次</b>（哈马克、穆萨莱姆、卡什卡利、施密德均无新增）。<b>(c) 独立反证</b>：<b>议息静默期对理事会与地区联储一体适用，地区联储主席在会议前不得就政策发表意见</b>，故本窗口的零场次是制度性的，与「未抓到」无关。<b>(d) 下窗口待核（新增）</b>：<b>财联社 12/6「下周看点」将 12/11 列为「芝加哥联储主席古尔斯比发表讲话」</b>——<b>该场次不在理事会 Calendar 上（地区联储场次从不列入），须在下期以芝加哥联储官网索引核实讲题与时点；若确为利率相关场次，将是静默期后第一个可计条的地区联储发言，也是 12/9 决议后的第一手口头校准</b>。<b>(e) 旧稿回收判据（沿用）</b>：<b>凡媒体再以「威廉姆斯最新讲话」呈现 11/23 内容者，因索引未更新即可直接判为回收</b>；<b>本窗口内未再出现同类稿件，为连续第二期无回收（12/1–12/4 曾连续四次）。</b></div>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">03</span>
+        <span class="source-name">CNBC（Economy / World / Markets）</span>
+        <a class="source-link" href="https://www.cnbc.com/economy/" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-text">窗口内无符合资质的新增内容</div>
+      </div>
+      <div class="source-note"><b>本块零计条：周六仅一篇 AI—就业长稿，被引者全部为民间机构经济学家，无现任美联储官员。</b><b>(a) 12/5 08:00 ET《AI is changing the labor market — even if it's not killing jobs》</b>（Alex Harring）——<b>被引者两人，逐一点名并均不入条</b>：<b>Nela Richardson（ADP 首席经济学家）</b>「<i>We're not seeing AI so much affect jobs as affect the way work gets done… In some ways, it's disrupting your workday more than it is your job.</i>」；<b>Laura Ullrich（Indeed 经济研究主管）</b>「<i>There's so much uncertainty… the people who will do the best are those who are able to be nimble and change with the technology.</i>」<b>(b) 该稿关键数据（已入 market_bg ⑥）</b>：<b>Evercore ISI 测算 AI 可完成普通岗位 49%（2023 年 32%），但实际完成度仍近 32%</b>；<b>Moody's Analytics 测算 2022 年末以来 AI 净增就业逾 80 万</b>；<b>ADP 与斯坦福数据：AI 高暴露职业薪资单同比 -0.8%、低暴露 +0.3%（截至 10 月）</b>；<b>Indeed 上含 AI 关键词的招聘占比一年内翻倍至 7% 以上</b>；<b>四年制计算机与信息科学入学人数同比 -12%</b>。<b>(c) 其余</b>：<b>12/4 的稿件（非农、OECD 中期展望、印度央行加息 50bp）或在上期窗口、或已在 12-05 期处理，本期不重复登记</b>；<b>markets 与 bonds 页周末未更新，首页标注 Last Updated Fri Dec 4 7:00 PM EST，可作「周末无交易」的独立佐证</b>；<b>世界版 12/5 的 Hormuz／卡塔尔能源部长稿、沃尔兹任白宫发言人稿均为转载型短讯，未取得可核正文，不据此计条</b>。<b>(d) 观察（连续第五日）</b>：<b>CNBC 连续第五日无现任美联储官员专访</b>——<b>静默期内属正常，但其 Fed 相关稿件的「被引者升级」风险需持续封堵：本稿标题即含 labor market、语气接近政策评估，实际被引者仍为 ADP 与 Indeed，按「是否现任 FOMC 投票成员」逐人排除。</b></div>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">04</span>
+        <span class="source-name">美国财政部 · 货币政策与财政政策</span>
+        <a class="source-link" href="https://home.treasury.gov/news/press-releases" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-text">窗口内无符合资质的新增内容</div>
+      </div>
+      <div class="source-note"><b>本块零计条：12/5 零发布，最新仍为 12/4 的教育税收抵免通报。</b><b>(a) 12/5 发布清单</b>：<b>无</b>；<b>Press Releases 页最新条目为 12/4 sb0704《The Trump Administration Congratulates Alaska for Leading the Way on Expanding Educational Opportunities》</b>——<b>已于 12-05 期判定不计条</b>（内容为阿拉斯加向 IRS 提交合格奖学金授予组织名单，使居民可享受 2027 年起「教育自由税收抵免」，个人上限 1,700 美元、夫妻合并 3,400 美元；<b>属税法条款的项目落地通报，不涉赤字、债务上限、国债发行或税收总量</b>）。<b>(b) 财政工具侧</b>：<b>本窗口无季度再融资安排、无息票招标公告、无债务上限文本、无任何对美联储政策的表述</b>；<b>12/9 10 年期与 12/11 30 年期拍卖为既定日程（见 market_bg ③④），财政部未就发行结构发布任何调整信号</b>。<b>(c) 与总统口径的区分（重要）</b>：<b>本窗口特朗普在里根论坛主张 1.5 万亿美元国防预算并按行业加征 100%–300% 关税（见 05 块），属总统表述；财政部同期零文本</b>——<b>二者不可合并为「政府财政政策」，亦不得由总统演讲推定财政部将调整发行结构或关税实施细则</b>。<b>(d) 12/11 H.R. 6500 到期</b>仍为已知风险点，<b>财政部本窗口未就此发布文本</b>；<b>下一份具政策含量的财政部文本预计为季度再融资声明，本期无对应日程。</b></div>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">05</span>
+        <span class="source-name">特朗普 · 对战争 / Fed / 财政 / 地缘的总结性表述</span>
+        <a class="source-link" href="https://www.whitehouse.gov/" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="item">
+        <div class="item-head">
+          <span class="item-date">12-04（周五）16:00 PT / 19:00 ET</span>
+          <span class="item-speaker">总统 唐纳德·特朗普（Donald Trump）</span>
+        </div>
+        <div class="item-title">里根国防论坛主旨演讲：促国会通过 FY2027 1.5 万亿美元国防预算，重申按行业加征 100%／200%／300% 关税</div>
+        <div class="item-summary">特朗普在里根国防论坛称「中国、日本、韩国、墨西哥、加拿大一直在用关税宰我们，这不再发生」，要求不在美建厂、不雇美国工人者按行业缴 100%／200%／300% 关税，并称关税是「战争与和平」谈判的筹码；同时促国会通过 1.5 万亿美元国防预算，称中国军力「像野火般」扩张。</div>
+        <div><a class="item-link" href="https://ajupress.com/view/20261205135135791" target="_blank" rel="noopener">Aju Press 报道（12/5，含逐句引语与场次）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://www.koreatimes.co.kr/world/20261205/trump-pushes-for-approval-of-15-trillion-defense-budget-to-counter-china-other-nations" target="_blank" rel="noopener">Korea Times 报道（12/5，1.5 万亿与 AI／芯片表述）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://www.cna.com.tw/news/aopl/202612060004.aspx" target="_blank" rel="noopener">中央社报道（12/6，关税分档与点名国家）</a></div>
+      </div>
+      <div class="item">
+        <div class="item-head">
+          <span class="item-date">12-04（周五）16:00 PT / 19:00 ET（同一演讲）</span>
+          <span class="item-speaker">总统 唐纳德·特朗普（Donald Trump）</span>
+        </div>
+        <div class="item-title">称对伊行动是「很小的代价」，美方「随时可以终结」战事、目前「正努力友善」</div>
+        <div class="item-summary">同一演讲中，特朗普称对伊军事行动即使伤害中期选举也是「很小的代价」，美方「随时可以终结」战事但目前在等待并释放善意；另称古巴「已到极限」、预言其重获自由。对伊战事已进入第 10 个月。</div>
+        <div><a class="item-link" href="https://ajupress.com/view/20261205135135791" target="_blank" rel="noopener">Aju Press 报道（「finish them off anytime」／「trying to be nice」）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://www.toutiao.com/article/7715780795278475791/" target="_blank" rel="noopener">央广网报道（「很小的代价」中文译述，经今日头条转载）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://news.jkn.co.kr/editions/chinese/post/1146228" target="_blank" rel="noopener">财经日报中文版（伊朗「随时可以结束」与古巴表述）</a></div>
+      </div>
+      <div class="item">
+        <div class="item-head">
+          <span class="item-date">12-04（周五）16:00 PT / 19:00 ET</span>
+          <span class="item-speaker">总统 唐纳德·特朗普（Donald Trump）</span>
+        </div>
+        <div class="item-title">里根国防论坛主旨演讲：促国会通过 FY2027 1.5 万亿美元国防预算，重申按行业加征 100%／200%／300% 关税</div>
+        <div class="item-summary">特朗普在里根国防论坛称「中国、日本、韩国、墨西哥、加拿大一直在用关税宰我们，这不再发生」，要求不在美建厂、不雇美国工人者按行业缴 100%／200%／300% 关税，并称关税是「战争与和平」谈判的筹码；同时促国会通过 1.5 万亿美元国防预算，称中国军力「像野火般」扩张。</div>
+        <div><a class="item-link" href="https://ajupress.com/view/20261205135135791" target="_blank" rel="noopener">Aju Press 报道（12/5，含逐句引语与场次）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://www.koreatimes.co.kr/world/20261205/trump-pushes-for-approval-of-15-trillion-defense-budget-to-counter-china-other-nations" target="_blank" rel="noopener">Korea Times 报道（12/5，1.5 万亿与 AI／芯片表述）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://www.cna.com.tw/news/aopl/202612060004.aspx" target="_blank" rel="noopener">中央社报道（12/6，关税分档与点名国家）</a></div>
+      </div>
+      <div class="item">
+        <div class="item-head">
+          <span class="item-date">12-04（周五）16:00 PT / 19:00 ET（同一演讲）</span>
+          <span class="item-speaker">总统 唐纳德·特朗普（Donald Trump）</span>
+        </div>
+        <div class="item-title">称对伊行动是「很小的代价」，美方「随时可以终结」战事、目前「正努力友善」</div>
+        <div class="item-summary">同一演讲中，特朗普称对伊军事行动即使伤害中期选举也是「很小的代价」，美方「随时可以终结」战事但目前在等待并释放善意；另称古巴「已到极限」、预言其重获自由。对伊战事已进入第 10 个月。</div>
+        <div><a class="item-link" href="https://ajupress.com/view/20261205135135791" target="_blank" rel="noopener">Aju Press 报道（「finish them off anytime」／「trying to be nice」）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://www.toutiao.com/article/7715780795278475791/" target="_blank" rel="noopener">央广网报道（「很小的代价」中文译述，经今日头条转载）</a><span style="font-size:12px; color:var(--text-light);"> &nbsp;|&nbsp; </span><a class="item-link" href="https://news.jkn.co.kr/editions/chinese/post/1146228" target="_blank" rel="noopener">财经日报中文版（伊朗「随时可以结束」与古巴表述）</a></div>
+      </div>
+      <div class="source-note"><b>计条依据</b>：两条均出自 <b>同一场次——12/4 16:00 PT（= 19:00 ET）加州西米谷里根总统图书馆「里根国防论坛」（RNDF）开幕主旨演讲</b>，<b>按议题分列两条（财政／地缘 与 战争），既不合并为一条，也不因同场次重复计三次</b>；<b>该演讲为 RNDF 十三年历史上首次由在任总统致辞</b>（主办方语）。<b>② 时点与窗口边界（须写死）</b>：<b>16:00 PT = 19:00 ET = GMT+8 12-05 08:00</b>，<b>晚于上期窗口终点（12/4 18:00 ET）整 1 小时，故属本期；上期按「周六近零」预判未覆盖此场次，本期补入并记为结构性盲区——<u>西海岸下午（PT 15:00 之后）的总统场次，换算后必然落入次一窗口</u></b>。<b>③ 引语（英文原文，据 Aju Press／Korea Times／JKN 交叉）</b>：「<i>China, Japan, South Korea, Mexico and Canada were killing us with tariffs. No longer.</i>」；<b>关税分档</b>「<i>…will pay tariffs of 100, 200 or 300 percent depending on the industry</i>」；<b>战争与和平筹码</b>（Aju 转述）「<i>the mere threat of tariffs gives Washington decisive leverage over foreign governments, even on questions of war and peace</i>」；<b>国防预算</b>「<i>China is engaged in the largest and most consequential defense build-up in modern times… I want America to be far ahead of China</i>」；<b>伊朗</b>「<i>finish them off anytime</i>」／「<i>trying to be nice</i>」；<b>古巴</b>：<i>Cuba has reached its limit</i>、预言其重获自由；<b>自称</b>「<i>peace through strength</i>」「<i>Call it the Trump revolution</i>」。<b>④ 三条限定</b>：<b>(a)「很小的代价／即使伤害中期选举亦值得」仅见于央广网等中文译述，英文侧未见逐字对应，本页标为「中文媒体译述」</b>；<b>(b)「过去一个月油价跌 27%」为总统口述，未独立核实</b>；<b>(c) 韩媒转述其称降息可使增长达「15 至 20%」，与 12/4 台积电场合英文逐句「20%」存在口径差，本页并列、不代改</b>。<b>⑤ 不计条清单（窗口内总统帖已全部核过）</b>：<b>12/4 21:38 ET 感谢法官放行肯尼迪中心施工（司法／文化议题）、22:46 ET 抨击 Carville（政治口水）、23:16 ET 宣布沃尔兹任白宫新闻秘书（人事）</b>；<b>12/5 11:25 ET 视频帖（无正文、纯视频）、15:53 ET 哈桑处决声明（国内反恐与司法执行，非战争总结）、15:54 ET「WINNING」成绩单图（纯图片、无正文）、16:04–17:51 ET 动土仪式／垃圾岛／解密文件／乔·路易斯／蒸汽弹射器系列（均为纯图片）</b>；<b>12/5 16:47 ET「Military Deaths」图为 12/4 06:33 同图重发（系统标注 Image Previously posted December 4, 2026），已于 12-05 期计条，不重复计</b>。<b>⑥ 立法与执行背景（影响量级）</b>：<b>中期选举后民主党将于 1 月掌控参众两院，共和党需民主党支持方能通过该拨款，故演讲的政治宣示强于立法确定性</b>；<b>演讲期间他还签署行政令，将圣贝纳迪诺国家森林更名为「约翰·韦恩国家森林」、圣地亚哥峰更名为「约翰·韦恩峰」</b>——<b>属纪念性命名，不计条</b>。</div>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">06</span>
+        <span class="source-name">AP News（Federal Reserve）</span>
+        <a class="source-link" href="https://apnews.com/hub/federal-reserve" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="error"><strong>⚠ 该源本次抓取失败：</strong>请求 https://apnews.com/hub/federal-reserve 返回页面标题「Page unavailable | AP News」，正文仅剩全局导航（World／U.S.／Politics／Sports／Entertainment／Business／Science）、各板块 TOP STORIES 链接与页脚版权（Copyright 2026 The Associated Press），无任何带日期的文章标题或正文。属 AP 站点侧对自动抓取的拦截（连续第 71 次），非网络通道问题；未以 CNBC／NPR／通讯社转载替代本块内容。</div>
+      <div class="source-note"><b>处置说明</b>：<b>如实标注为 status=error，未以下游转载冒充原源</b>。<b>可注意的旁证（不计条）</b>：<b>其导航栏 Business 版块出现一条无日期的推荐位「Trump says Federal Reserve chair Warsh reached out to praise economic growth」</b>——<b>指向 12/3 的旧闻（沃什来电，已在 12-04 期计条）；因无日期、无正文，本页不据此计入任何条目</b>。<b>本期为周末，AP 缺位对当日信息完整度影响有限（窗口内本就无 AP 通常重点覆盖的数据发布），但不改变「该源长期不可用」的结论</b>；<b>若持续至 12/9 决议与 12/10 CPI，将是通讯社侧交叉验证的实质性缺口，届时须以 BLS 与 Fed 原始文本替代核验路径。</b></div>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">07</span>
+        <span class="source-name">NPR Economy</span>
+        <a class="source-link" href="https://www.npr.org/sections/economy/" target="_blank" rel="noopener">访问源 →</a>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-text">窗口内无符合资质的新增内容</div>
+      </div>
+      <div class="source-note"><b>抓取正常（连续第 45 次），本块零计条。</b><b>(a) 12/5 无任何新稿</b>（周六）。<b>(b) 12/4 三档节目均在窗口起点之前</b>：<b>《Is America's creative class shrinking?》（The Indicator from Planet Money）、《How confidence hurts you (in sports betting)》（Planet Money）、《In this economy, Gen Z's financial nihilism makes sense》（It's Been a Minute）</b>——<b>分别为创意产业就业、博彩行为与世代经济情绪，均无货币政策表述、无官员引语</b>。<b>(c) 观察（第四日延续）</b>：<b>NPR 经济版连续四日无「以美联储或利率为主题」的稿件，11 月非农转负当日与次日亦未出稿</b>——<b>与 CNBC 的密集覆盖形成显著反差；本页不据此推断关注度变化，仅登记为覆盖缺口。</b></div>
+    </div>
+  </section>
+  <section class="section section-dim">
+    <div class="section-header">
+      <h2>降级补位级：副总统 / 财长 / 白宫顾问 关于美联储政策的表态</h2>
+      <span class="section-tag">SECONDARY · DIM</span>
+      <span class="section-note">主级 2 条 · 本区块未启用（按口径，主级非空时降级补位级不展示、不计条）。注：本窗口无新增 DIM 资质表态；哈塞特相关中文报道经核为 12/4 彭博电视采访的同一场次（台媒记「5日」系时区换算），已在 12-05 期登记，不重复计条</span>
+    </div>
+    <div class="source-block">
+      <div class="source-title">
+        <span class="source-index">01</span>
+        <span class="source-name">降级补位级：本区块未启用</span>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">∅</div>
+        <div class="empty-text">窗口内无符合资质的新增内容</div>
+      </div>
+      <div class="source-note"><b>未启用的判定</b>：主级本期 <b>2 条</b>（特朗普 2），<b>非空</b>，故按既定口径<b>不启用降级补位级</b>。<b>② 本窗口 DIM 资质对象逐一核查（须登记，避免下期误判为新增）</b>：<b>(a) NEC 主任 凯文·哈塞特（Kevin Hassett）</b>——<b>台媒（经济日报 12/6）记「哈塞特 5 日谈及一项不同于传统经济学的通胀理论，引述 Cochrane 等研究称特定条件下降低短端利率可减少政府融资成本与债务、进而减轻通胀压力」</b>；<b>但韩媒（SBS 译文）记同一内容为「同日（12/4）在彭博电视采访中表示」，且其「增长由供给而非需求驱动、看不出加息压力」的判断已于 12-05 期登记</b>——<b>本页按「同一场次、时区换算所致」处理，<u>不另计条</u>；若下期出现 12/5 独立场次的实证（有 venue 与逐字引语），再行补记</b>。<b>(b) 财长 贝森特</b>：<b>12/5 财政部零发布，本窗口无公开文本</b>；<b>(c) 副总统 万斯</b>：<b>本窗口无公开场次</b>。<b>③ 切割边界（沿用并强化）</b>：<b>哈塞特为白宫顾问、非 FOMC 成员，其表述不构成政策信号</b>；<b>「降息抑通胀」属非主流理论，与现行框架相反，本页只登记其存在、不评价成立与否</b>；<b>其所称「财政部可调整期限结构」是受访中的理论兴趣，<u>不是</u>财政部已宣布的发行策略调整，亦不代表美联储将降息——此点最易被误读为政策转向</b>。<b>④ 机构研判与前官员一律不入条</b>：<b>野村 Jeremy Schwartz（12 月、1 月、3 月连续三次）、前波士顿联储主席 Rosengren（再加两次）、RBC Michael Reid（仅两次）、Yardeni（撤销 50bp 主张、改为「偏鸽 25bp」）、Prestige Economics Schenker、彭博调查经济学家群体——均按「是否现任 FOMC 投票成员」逐人排除</b>；<b>其中 Rosengren 与 Schwartz 直接给出完整路径判断、语气最接近官员，是本期最需封堵的两处。</b><b>⑤ 口径提示</b>：DIM 的启用条件是「主级为空」，<b>不因主级条数少而启用</b>；<b>未启用 ≠ 可忽略</b>——高信息量 DIM 表态仍须登记事实与切割边界。</div>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <div class="footer-row"><strong>下一次自动刷新：</strong>预计 <b>2026-12-07 07:00（GMT+8）</b>（窗口 = GMT+8 12-06 07:00 → 12-07 07:00 = 美东 <b>12-05 18:00 → 12-06 18:00 EST</b>，<b>周日，静默期第 9 日，无数据、无场次，预计主级近零</b>）。<br><b>下窗口重点</b>：① <b>周日帖的稳定性核验</b>：须确认 Speeches 仍止于 12/1 bowman20261201a、Press Releases 是否连续第二日零发布、地区联储主席条目是否仍止于 11/23，<b>并逐条核总统周日帖中是否有涉 Fed／利率／战争／关税的文字帖</b>（纯图片与无正文视频不计）。② <b>12/7 周一是决议前最后一个完整交易日</b>：<b>本期定价已到「加息 100%、25bp 95.6%」</b>，<b>若周一无新信息而 OIS 到 2027/7 的累计值由 80bp 继续下修，须判断是「路径端」还是「单次端」松动——只有后者才威胁 12/9 的加息基准</b>。③ <b>SEP 三情景框架须在页面预留</b>：<b>2027 年一次＝鸽派意外（牛平、美元走弱）；两次＝符合彭博调查与 OIS；三次＝鹰派（2Y 重回 4.9% 上方、10Y 再试 5.1%）</b>；<b>记者会须看沃什对「供给端增长是否需要更低利率」的表述——这正是哈塞特与总统正在推的论点，若被明确否证，行政部门与美联储的口径裂缝将由隐性转为显性</b>。④ <b>财政侧的立法风险</b>：<b>1.5 万亿国防预算与 100%–300% 关税在民主党将于 1 月掌控两院的前提下，执行路径比演讲本身更不确定</b>；<b>12/11 H.R. 6500 拨款到期</b>为同一链条上的近端风险点。⑤ <b>12/9 10Y 与 12/11 30Y 拍卖</b>：<b>本期收益率在 5% 上方的第四个交易日以回撤收场，若拍卖需求走弱而 2Y 同步下行，即为「加息落地 + 长端质疑」，跨年套息头寸承压</b>。⑥ <b>日元与套息（连续第三期跟踪）</b>：<b>USD/JPY 12/4 收 160.68、美元指数 104.899</b>，<b>日本财务省「必要时果断行动」的表态仍在</b>——<b>若美元因弱就业走软而日元续弱，干预前的口头升级将同时冲击套息与美债长端买盘</b>。<br><b>源状态提示</b>：AP News 连续第 <b>71</b> 次返回「Page unavailable」，本页如实标注、未以他源替代；NPR 连续第 45 次正常、12/5 零新稿；财政部 12/5 零发布；<b>CNBC 连续第五日无现任官员专访，12/5 仅一篇 AI—就业稿（被引者为 ADP 与 Indeed）</b>；理事会连续第五日零演讲、12/5 零新闻稿；<b>地区联储无主席场次，纽约联储索引仍止于 12/4（研究部主任）</b>；<b>本期唯一政策事件为 12/4 19:00 ET 的里根国防论坛演讲，其落在上期窗口终点后 1 小时，属本期。</b></div>
+    <div class="footer-row">监测口径：GMT+8 2026-12-05 07:00 → 2026-12-06 07:00（= 美东 12-04 18:00 → 12-05 18:00 EST，单日跨周末窗口，与上期终点衔接）严格窗口 · 7 源独立抓取 + 地区联储 / 财政部 / 特朗普补充 · 资质两级过滤 · 单条摘要 ≤ 150 字 · 引语据原文引述或明示为直译 · 窗口外内容仅作标注不列条 · 图片帖、无正文视频帖与重复图片不计作表述 · 同场次演讲按议题分列、不重复计 · 无利率表述的理事场次不列条 · 制裁与执法通报不计作财长表态 · 税法条款的项目落地通报不计作财政政策 · 研究部主任等非主席 / 非理事的地联储场次不列条 · 机构研判与前官员观点不入条 · 总统所述第三方数据（油价月跌 27%、降息则增长 15%–20%、点名国家「以关税宰美国」）仅记为「总统表述」、未作独立核实 · 「很小的代价」一句为中媒译述，英文侧未见逐字对应</div>
+    <div class="footer-row">数据源：美联储理事会（Speeches／Testimony 最新 12/1 bowman20261201a，12/2–12/5 无新增；Press Releases 最新 12/4 other20261204a（FFIEC 评级体系）与 orders20261204a（First Bancorp），12/5 零发布，Monetary Policy 类最新 11/24 monetary20261124a；Calendar 12/4 CP／H.15／H.8、12/5 无条目、12/7 CP／G.19／H.10／H.15、12/8 CP／H.15、12/9 14:00 FOMC＋14:30 记者会、12/10 12:00 Z.1、12/11 14:00 沃勒与 14:15 库克、12/30 14:00 纪要）· 地区联储：newyorkfed.org 演讲索引（最新 12/4 ath261204 研究部主任 Athreya；主席条目最新仍为 11/23 wil261123）· CNBC（12/5 08:00 ET《AI is changing the labor market — even if it&#x27;s not killing jobs》Alex Harring；markets／bonds 页周末未更新，标注 Last Updated Fri Dec 4 7:00 PM EST）· 财政部（12/5 零发布；最新 12/4 sb0704 教育税收抵免）· 特朗普（Truth Social：12/4 21:38 ET（43823 肯尼迪中心）、22:46 ET（43824 Carville）、23:16 ET（43825 沃尔兹任白宫发言人）、12/5 11:25 ET（43826 视频帖）、15:53 ET（43827 哈桑处决）、15:54 ET（43828 WINNING 图）、16:04–16:28 ET（43829–43837 动土／垃圾岛／解密文件／乔·路易斯）、16:47 ET（43838 Military Deaths 重发）、16:51 ET（43840 弹射器图）；里根国防论坛演讲经 Aju Press、Korea Times、中央社、JKN、央广网、中时新闻网、ABC7 与白宫 YouTube 交叉核验）· AP News（连续第 71 次 Page unavailable）· NPR Economy（12/5 零新稿；12/4 三档播客窗口外）。补充核验：CME FedWatch（12/5 口径 100% 加息／25bp 95.6%／50bp 4.4%；CNBC 口径 94%／6%；新华财经口径 96.9%）；彭博经济学家调查（12/8–9 加息 25bp 至 4.00%–4.25%、3 月再加后暂停、点阵中位数 2027 年至少一次）；OIS 到 2027/7 累计约 80bp（12/4 为 88bp）；12/4 收盘债市（10Y 5.016%／-6bp、2Y 4.806%、30Y 5.373%、5Y 4.855%、3Y 4.824%、1Y 4.668%）；股指（道 50,760.79／-0.77%、标普 7,297.07／-1.47%、纳 24,186.78／-2.37%、VIX 21.67／+17.39%）；商品与汇率（Brent 91.63／-1.41%、WTI 83.15／-1.43%、COMEX 金 3,820.10／+1.30%、美元指数 104.899、USD/JPY 160.68）；10 月 PCE 3.8%／核心 3.3%，克利夫兰联储估计 11 月核心约 3.4%；财联社 12/6「环球下周看点」（下周日程与 12/11 古尔斯比讲话）。</div>
+  </footer>
+</div>
+</body>
+</html>

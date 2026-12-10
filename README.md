@@ -19,4 +19,7 @@ python make_data_js.py   # 转成 site/data.js
 每月 1 日自动执行；首次全量扫描约 10 分钟，之后走 cache 增量。
 
 ## 部署
-Netlify 从本仓库部署，publish 目录为 `site/`（见 netlify.toml）。
+GitHub Pages（`.github/workflows/pages.yml`，发布 `site/` 目录）。push 到 main 即自动重建：
+https://xinyuan8278-code.github.io/amac-qdii-tracker/
+
+Netlify 已停用（账户额度耗尽，新部署返回 403），相关脚本已移除。
