@@ -3,3 +3,4 @@ probe/
 .workbuddy/
 __pycache__/
 *.pyc
+.netlify.env
