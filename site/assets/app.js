@@ -1,6 +1,6 @@
 (function () {
   var DATA = window.QDII_DATA || { windows: { m1: [], m3: [], m6: [] }, counts: {}, generated_at: "", items: [] };
-  var state = { win: 'm1', q: '', view: 'list', rankScope: 'win', collapsed: {} };
+  var state = { win: 'm1', q: '', view: 'list', rankScope: 'win', rankDim: 'mgr', collapsed: {} };
   var WLABEL = { m1: '近一月', m3: '近三月', m6: '近半年' };
   var SRC_SHORT = {
     '证券公司集合资管': '券商资管',
@@ -174,6 +174,7 @@
   }
 
   function renderRank() {
+    if ((state.rankDim || 'mgr') === 'org') { renderRankOrg(); return; }
     var scope = state.rankScope || 'win';
     var list = items();
     if (scope === 'all' && !state.q.trim()) {
@@ -200,14 +201,7 @@
       : (scope === 'all' ? '全库 · QDII 产品最多的投资经理'
         : WLABEL[state.win] + ' · 新增产品最多的投资经理');
     h += '<div class="block"><div class="block-head"><h2>' + esc(title) +
-      '</h2><span class="tag">按管理的产品只数排序 · 同数并列</span>';
-    if (!state.q.trim()) {
-      h += '<span class="scope">' +
-        '<button class="sbtn' + (scope === 'win' ? ' active' : '') + '" data-scope="win">当期新增</button>' +
-        '<button class="sbtn' + (scope === 'all' ? ' active' : '') + '" data-scope="all">全库累计</button>' +
-        '</span>';
-    }
-    h += '</div>';
+      '</h2><span class="tag">按管理的产品只数排序 · 同数并列</span>' + togglesHTML('mgr', scope) + '</div>';
     h += '<div class="note">口径：一只产品有多位经理时每位各计 1 次；同一经理在不同机构分别统计。' +
       '公募 QDII 的经理信息来自天天基金，<b>基本全覆盖</b>；私募集合资管（券商资管 / 基金公司专户）的投资经理中基协公示不含该字段，' +
       '仅少数在售产品由天天基金高端理财披露，故多数私募产品显示「经理未公示」。' +
@@ -220,6 +214,107 @@
       h += '<div class="rrow rhead"><span class="rk">#</span><span class="rwho">投资经理 / 机构</span>' +
         '<span class="rnum">新增</span><span class="rprod">对应产品（点击跳转公示详情）</span></div>';
       arr.forEach(function (g) { h += rankRow(g); });
+      h += '</div>';
+    }
+    h += '</div>';
+    elContent.innerHTML = h;
+  }
+
+  /* ---------- 管理人维度：按机构统计投资经理数 ---------- */
+  function togglesHTML(dim, scope) {
+    if (state.q.trim()) return '';
+    return '<span class="toggles">' +
+      '<span class="scope"><button class="sbtn' + (dim === 'mgr' ? ' active' : '') + '" data-dim="mgr">按投资经理</button>' +
+      '<button class="sbtn' + (dim === 'org' ? ' active' : '') + '" data-dim="org">按管理人</button></span>' +
+      '<span class="scope"><button class="sbtn' + (scope === 'win' ? ' active' : '') + '" data-scope="win">当期新增</button>' +
+      '<button class="sbtn' + (scope === 'all' ? ' active' : '') + '" data-scope="all">全库累计</button></span>' +
+      '</span>';
+  }
+
+  function orgRanking(list) {
+    var map = {};
+    list.forEach(function (it) {
+      var org = it.mgr || '未标注机构';
+      var g = map[org] || (map[org] = { org: org, managers: {}, items: [] });
+      g.items.push(it);
+      managersOf(it).forEach(function (p) { g.managers[p] = 1; });
+    });
+    var arr = Object.keys(map).map(function (k) { return map[k]; });
+    arr.forEach(function (g) {
+      g.mgrNames = Object.keys(g.managers).sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+    });
+    arr.sort(function (a, b) {
+      if (b.mgrNames.length !== a.mgrNames.length) return b.mgrNames.length - a.mgrNames.length;
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      return a.org.localeCompare(b.org, 'zh');
+    });
+    var rank = 0, prev = null;
+    arr.forEach(function (g, i) {
+      if (g.mgrNames.length !== prev) { rank = i + 1; prev = g.mgrNames.length; }
+      g.rank = rank;
+    });
+    return arr;
+  }
+
+  function orgRow(g) {
+    var h = '<div class="rrow">';
+    h += '<span class="rk ' + tier(g.mgrNames.length) + '">' + g.rank + '</span>';
+    h += '<span class="rwho"><b class="rname" data-name="' + esc(g.org) + '" title="点击检索该机构">' +
+      hl(g.org) + '</b><i>关联产品 ' + g.items.length + ' 只</i></span>';
+    h += '<span class="rnum"><em>' + g.mgrNames.length + '</em>位</span>';
+    h += '<span class="rprod">';
+    if (g.mgrNames.length) {
+      g.mgrNames.forEach(function (nm, idx) {
+        if (idx) h += '、';
+        h += '<a class="mgrchip" data-name="' + esc(nm) + '" title="点击检索该经理">' + hl(nm) + '</a>';
+      });
+    } else {
+      h += '<span class="none">经理未公示</span>';
+    }
+    h += '</span></div>';
+    return h;
+  }
+
+  function renderRankOrg() {
+    var scope = state.rankScope || 'win';
+    var list = items();
+    if (scope === 'all' && !state.q.trim()) {
+      list = (DATA.items || []).slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    }
+    var arr = orgRanking(list);
+    var withMgr = list.filter(function (i) { return managersOf(i).length; });
+    var allNames = {};
+    list.forEach(function (i) { managersOf(i).forEach(function (p) { allNames[p] = 1; }); });
+    var uniqMgr = Object.keys(allNames).length;
+    var orgWithMgr = arr.filter(function (g) { return g.mgrNames.length; }).length;
+
+    elOverview.innerHTML =
+      '<div class="stat"><div class="k">' + (state.q.trim() ? '命中的管理人' : (scope === 'all' ? '全库' : WLABEL[state.win]) + '管理人') + '</div><div class="v">' + arr.length + '<small>家</small></div></div>' +
+      '<div class="stat"><div class="k">投资经理（去重）</div><div class="v">' + uniqMgr + '<small>位</small></div></div>' +
+      '<div class="stat"><div class="k">' + (scope === 'all' ? '全库产品总数' : '本期新增总数') + '</div><div class="v">' + list.length + '<small>只</small></div></div>' +
+      '<div class="stat"><div class="k">有经理披露的管理人</div><div class="v">' + orgWithMgr + '<small>家</small></div></div>' +
+      '<div class="stat"><div class="k">经理已披露产品</div><div class="v">' + withMgr.length + '<small>只</small></div></div>';
+
+    var h = '';
+    if (state.q.trim()) {
+      h += '<div class="searchmeta">检索「<b>' + esc(state.q.trim()) + '</b>」命中 <b>' + list.length +
+        '</b> 条记录 · 范围：全部备案记录（不限时间窗）</div>';
+    }
+    var title = state.q.trim() ? '检索结果 · 管理人'
+      : (scope === 'all' ? '全库 · 管理人旗下投资经理数排行'
+        : WLABEL[state.win] + ' · 管理人旗下投资经理数排行');
+    h += '<div class="block"><div class="block-head"><h2>' + esc(title) +
+      '</h2><span class="tag">按管理人旗下投资经理人数排序 · 同数并列</span>' + togglesHTML('org', scope) + '</div>';
+    h += '<div class="note">口径：按<b>管理人（机构）</b>聚合其旗下已披露的投资经理，同一经理在同一机构内只计 1 次（跨机构则分别计）。' +
+      '人数从多到少排列、同数并列，并列后再按关联产品只数排序。投资经理未公示的机构显示「经理未公示」、人数计 0，排在末尾。' +
+      '用于判断哪些管理人拥有较多 QDII 投资经理，便于锁定拜访机构。</div>';
+    if (!arr.length) {
+      h += '<div class="empty">' + (state.q.trim() ? '没有匹配到的管理人' : '该周期内暂无可统计的管理人') + '</div>';
+    } else {
+      h += '<div class="ranklist">';
+      h += '<div class="rrow rhead"><span class="rk">#</span><span class="rwho">管理人</span>' +
+        '<span class="rnum">经理数</span><span class="rprod">投资经理名单（点击可检索）</span></div>';
+      arr.forEach(function (g) { h += orgRow(g); });
       h += '</div>';
     }
     h += '</div>';
@@ -362,8 +457,23 @@
   elContent.addEventListener('click', function (e) {
     var sb = e.target.closest('.sbtn');
     if (sb) {
-      state.rankScope = sb.getAttribute('data-scope');
+      if (sb.hasAttribute('data-dim')) {
+        state.rankDim = sb.getAttribute('data-dim');
+      } else if (sb.hasAttribute('data-scope')) {
+        state.rankScope = sb.getAttribute('data-scope');
+      }
       render();
+      return;
+    }
+
+    var mc = e.target.closest('.mgrchip');
+    if (mc) {
+      var mn = mc.getAttribute('data-name') || '';
+      if (mn) {
+        state.q = mn;
+        elQ.value = mn;
+        render();
+      }
       return;
     }
 
