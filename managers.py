@@ -59,6 +59,30 @@ def load_mgr_cache():
     return {"public": {}, "private": {}}
 
 
+EXTRA = os.path.join(BASE, "mgr_extra.csv")
+
+
+def load_extra():
+    """手工补录表（可选）：表头「产品名称,产品编码,投资经理」，任一键命中即覆盖自动抓取结果。
+    私募经理大多未公开，需要时由人补充在这一张表里，crawler 每次跑都会带上。"""
+    out = {"by_name": {}, "by_code": {}}
+    if not os.path.exists(EXTRA):
+        return out
+    import csv
+    with open(EXTRA, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            nm = (row.get("产品名称") or "").strip()
+            cd = (row.get("产品编码") or "").strip()
+            mg = (row.get("投资经理") or "").strip()
+            if not mg:
+                continue
+            if nm:
+                out["by_name"][nm] = mg
+            if cd:
+                out["by_code"][cd] = mg
+    return out
+
+
 def save_mgr_cache(c):
     json.dump(c, open(MGR_CACHE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -155,7 +179,8 @@ def enrich(items, force=None):
     fetch_public(cache, pub_codes)
     fetch_private(cache, sorted(set(priv_names)))
 
-    n_pub = n_priv = 0
+    n_pub = n_priv = n_extra = 0
+    extra = load_extra()
     for it in items:
         persons, src = [], ""
         if it.get("public"):
@@ -175,9 +200,14 @@ def enrich(items, force=None):
             src = "天天基金·高端理财" if persons else ""
             if persons:
                 n_priv += 1
+        ov = extra["by_name"].get(it.get("name") or "") or extra["by_code"].get(it.get("code") or "")
+        if ov:
+            persons = names_of(ov)
+            src = "人工补录"
+            n_extra += 1
         it["mgr_person"] = persons
         it["mgr_src"] = src
-    return {"public_with_mgr": n_pub, "private_with_mgr": n_priv,
+    return {"public_with_mgr": n_pub, "private_with_mgr": n_priv, "extra": n_extra,
             "public_total": sum(1 for i in items if i.get("public")),
             "private_total": sum(1 for i in items if not i.get("public"))}
 
