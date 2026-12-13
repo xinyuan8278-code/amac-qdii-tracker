@@ -1,5 +1,6 @@
 cache/
 probe/
+tmpchk/
 .workbuddy/
 __pycache__/
 *.pyc

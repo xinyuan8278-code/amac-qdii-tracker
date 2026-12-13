@@ -278,6 +278,15 @@ def main():
     print("OK -> %s  items=%d  m1=%d m3=%d m6=%d" % (
         OUT, len(items), payload["counts"]["m1"], payload["counts"]["m3"], payload["counts"]["m6"]))
 
+    # 投资经理补全（增量缓存，只抓新出现的产品）
+    try:
+        import managers
+        st = managers.enrich(items)
+        json.dump(payload, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("经理覆盖：公募 %(public_with_mgr)d/%(public_total)d，私募 %(private_with_mgr)d/%(private_total)d" % st)
+    except Exception as e:
+        print("  ! 投资经理补全失败（不影响主数据）:", e)
+
 
 if __name__ == "__main__":
     main()

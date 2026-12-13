@@ -1,6 +1,6 @@
 (function () {
-  var DATA = window.QDII_DATA || { windows: { m1: [], m3: [], m6: [] }, counts: {}, generated_at: "" };
-  var state = { win: 'm1', q: '', collapsed: {} };
+  var DATA = window.QDII_DATA || { windows: { m1: [], m3: [], m6: [] }, counts: {}, generated_at: "", items: [] };
+  var state = { win: 'm1', q: '', view: 'list', rankScope: 'win', collapsed: {} };
   var WLABEL = { m1: '近一月', m3: '近三月', m6: '近半年' };
   var SRC_SHORT = {
     '证券公司集合资管': '券商资管',
@@ -9,6 +9,7 @@
   };
 
   var elTabs = document.getElementById('tabs');
+  var elViews = document.getElementById('views');
   var elContent = document.getElementById('content');
   var elOverview = document.getElementById('overview');
   var elUpdated = document.getElementById('updated');
@@ -22,10 +23,17 @@
 
   function fmt(d) { return d ? d : '—'; }
 
+  function managersOf(it) { return (it && it.mgr_person) || []; }
+
   function matches(it, q) {
-    return (it.name || '').toLowerCase().indexOf(q) >= 0 ||
-      (it.mgr || '').toLowerCase().indexOf(q) >= 0 ||
-      (it.code || '').toLowerCase().indexOf(q) >= 0;
+    if ((it.name || '').toLowerCase().indexOf(q) >= 0) return true;
+    if ((it.mgr || '').toLowerCase().indexOf(q) >= 0) return true;
+    if ((it.code || '').toLowerCase().indexOf(q) >= 0) return true;
+    var ms = managersOf(it);
+    for (var i = 0; i < ms.length; i++) {
+      if (String(ms[i]).toLowerCase().indexOf(q) >= 0) return true;
+    }
+    return false;
   }
 
   function searchAll(q) {
@@ -62,6 +70,15 @@
     });
   }
 
+  /* ---------- 产品卡片 ---------- */
+  function jlChip(p) {
+    var ms = managersOf(p);
+    if (ms.length) {
+      return '<span class="c jl" title="投资经理">经理 ' + hl(ms.join('、')) + '</span>';
+    }
+    return '<span class="c jl none" title="该产品未公开披露投资经理">经理未公示</span>';
+  }
+
   function card(g) {
     var h = '<div class="card">';
     h += '<div class="card-head" role="button" tabindex="0" title="点击折叠 / 展开">';
@@ -76,6 +93,7 @@
       var note = p.extra && (p.extra['投资类型'] || p.extra['基金类型']);
       if (note) h += '<span class="c">' + esc(note) + '</span>';
       if (p.source) h += '<span class="c src">' + esc(SRC_SHORT[p.source] || p.source) + '</span>';
+      h += jlChip(p);
       h += '</div></a>';
     });
     h += '</div></div>';
@@ -111,7 +129,105 @@
       '</em> 家机构' + (note ? ' · ' + esc(note) : '') + '</span></div>';
   }
 
-  function render() {
+  /* ---------- 投资经理排行 ---------- */
+  function ranking(list) {
+    var map = {};
+    list.forEach(function (it) {
+      managersOf(it).forEach(function (p) {
+        var k = p + '|' + (it.mgr || '');
+        var g = map[k];
+        if (!g) { g = map[k] = { name: p, org: it.mgr || '', items: [] }; }
+        g.items.push(it);
+      });
+    });
+    var arr = Object.keys(map).map(function (k) { return map[k]; });
+    arr.forEach(function (g) {
+      g.items.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    });
+    arr.sort(function (a, b) {
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      return a.name.localeCompare(b.name, 'zh');
+    });
+    var rank = 0, prev = null;
+    arr.forEach(function (g, i) {
+      if (g.items.length !== prev) { rank = i + 1; prev = g.items.length; }
+      g.rank = rank;
+    });
+    return arr;
+  }
+
+  function tier(b) { return b >= 3 ? 't3' : (b === 2 ? 't2' : 't1'); }
+
+  function rankRow(g) {
+    var h = '<div class="rrow">';
+    h += '<span class="rk ' + tier(g.items.length) + '">' + g.rank + '</span>';
+    h += '<span class="rwho"><b class="rname" data-name="' + esc(g.name) + '" title="点击检索该经理">' +
+      hl(g.name) + '</b><i>' + esc(g.org) + '</i></span>';
+    h += '<span class="rnum"><em>' + g.items.length + '</em>只</span>';
+    h += '<span class="rprod">';
+    g.items.forEach(function (it) {
+      h += '<a href="' + esc(it.url) + '" target="_blank" rel="noopener" title="' +
+        esc(it.date + ' · ' + (SRC_SHORT[it.source] || it.source)) + '">' + esc(it.name) + '</a>';
+    });
+    h += '</span></div>';
+    return h;
+  }
+
+  function renderRank() {
+    var scope = state.rankScope || 'win';
+    var list = items();
+    if (scope === 'all' && !state.q.trim()) {
+      list = (DATA.items || []).slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+    }
+    var arr = ranking(list);
+    var withMgr = list.filter(function (i) { return managersOf(i).length; });
+    var allPub = (DATA.items || []).filter(function (i) { return i.public; });
+    var pubCov = allPub.filter(function (i) { return managersOf(i).length; }).length;
+
+    elOverview.innerHTML =
+      '<div class="stat"><div class="k">' + (state.q.trim() ? '命中的投资经理' : (scope === 'all' ? '全库' : WLABEL[state.win]) + '上榜经理') + '</div><div class="v">' + arr.length + '<small>位</small></div></div>' +
+      '<div class="stat"><div class="k">关联产品</div><div class="v">' + withMgr.length + '<small>只</small></div></div>' +
+      '<div class="stat"><div class="k">' + (scope === 'all' ? '全库产品总数' : '本期新增总数') + '</div><div class="v">' + list.length + '<small>只</small></div></div>' +
+      '<div class="stat"><div class="k">经理已披露占比</div><div class="v">' + (list.length ? Math.round(withMgr.length / list.length * 100) : 0) + '<small>%</small></div></div>' +
+      '<div class="stat"><div class="k">公募经理覆盖</div><div class="v">' + pubCov + '<small>/ ' + allPub.length + ' 只</small></div></div>';
+
+    var h = '';
+    if (state.q.trim()) {
+      h += '<div class="searchmeta">检索「<b>' + esc(state.q.trim()) + '</b>」命中 <b>' + list.length +
+        '</b> 条记录 · 范围：全部备案记录（不限时间窗）</div>';
+    }
+    var title = state.q.trim() ? '检索结果 · 投资经理'
+      : (scope === 'all' ? '全库 · QDII 产品最多的投资经理'
+        : WLABEL[state.win] + ' · 新增产品最多的投资经理');
+    h += '<div class="block"><div class="block-head"><h2>' + esc(title) +
+      '</h2><span class="tag">按管理的产品只数排序 · 同数并列</span>';
+    if (!state.q.trim()) {
+      h += '<span class="scope">' +
+        '<button class="sbtn' + (scope === 'win' ? ' active' : '') + '" data-scope="win">当期新增</button>' +
+        '<button class="sbtn' + (scope === 'all' ? ' active' : '') + '" data-scope="all">全库累计</button>' +
+        '</span>';
+    }
+    h += '</div>';
+    h += '<div class="note">口径：一只产品有多位经理时每位各计 1 次；同一经理在不同机构分别统计。' +
+      '公募 QDII 的经理信息来自天天基金，<b>基本全覆盖</b>；私募集合资管（券商资管 / 基金公司专户）的投资经理中基协公示不含该字段，' +
+      '仅少数在售产品由天天基金高端理财披露，故多数私募产品显示「经理未公示」。' +
+      '「全库累计」按全部已备案 QDII 产品统计，样本更厚，用于判断谁长期在这些产品上。' +
+      '本排行为<b>公开信息汇编</b>，用于锁定拜访对象，联系方式需另行核实。</div>';
+    if (!arr.length) {
+      h += '<div class="empty">' + (state.q.trim() ? '没有匹配到投资经理' : '该周期内暂无可统计的经理信息') + '</div>';
+    } else {
+      h += '<div class="ranklist">';
+      h += '<div class="rrow rhead"><span class="rk">#</span><span class="rwho">投资经理 / 机构</span>' +
+        '<span class="rnum">新增</span><span class="rprod">对应产品（点击跳转公示详情）</span></div>';
+      arr.forEach(function (g) { h += rankRow(g); });
+      h += '</div>';
+    }
+    h += '</div>';
+    elContent.innerHTML = h;
+  }
+
+  /* ---------- 产品视图 ---------- */
+  function renderList() {
     var list = items();
     var priv = list.filter(function (i) { return !i.public; });
     var pub = list.filter(function (i) { return i.public; });
@@ -128,13 +244,14 @@
     var h = '';
     if (state.q.trim()) {
       h += '<div class="searchmeta">检索「<b>' + esc(state.q.trim()) + '</b>」命中 <b>' + list.length +
-        '</b> 条 · 范围：全部备案记录（不限时间窗）</div>';
+        '</b> 条 · 范围：全部备案记录（不限时间窗）· 支持产品 / 机构 / 编码 / 投资经理</div>';
     }
     h += blockHead((state.q.trim() ? '' : '一、') + '私募 · 集合资产管理计划', priv, '中基协公示');
     h += subBlock('新增 QDII 集合资产管理计划', priv.filter(function (i) { return !i.fof; }),
       '券商资管 / 基金公司专户',
       '本板块为<b>非公开募集</b>的资产管理计划：券商资管集合计划，以及基金公司专户 / 子公司集合资管。' +
-      '基金公司同样会发这类产品（如「天弘基金招银1号」），属专户，不计入公募；公募 QDII 基金见板块二。');
+      '基金公司同样会发这类产品（如「天弘基金招银1号」），属专户，不计入公募；公募 QDII 基金见板块二。' +
+      '这类产品的投资经理<b>中基协公示不含该字段</b>，仅少数在售产品有公开披露，故多数标注「经理未公示」。');
     h += subBlock('新增 QDII-FOF 集合资产管理计划', priv.filter(function (i) { return i.fof; }),
       '名称含 FOF / 基金中基金');
     h += '</div>';
@@ -142,13 +259,19 @@
     h += blockHead((state.q.trim() ? '' : '二、') + '公募 · QDII 基金', pub, '按基金成立日');
     h += subBlock('新增 QDII 基金', pub.filter(function (i) { return !i.fof; }),
       '公开募集，已合并 A/C/人民币等份额',
-      '此处为公开募集的 QDII 基金，按基金<b>成立日</b>归属；同一只基金的 A/C/T/人民币/美元等份额已合并为一条。');
+      '此处为公开募集的 QDII 基金，按基金<b>成立日</b>归属；同一只基金的 A/C/T/人民币/美元等份额已合并为一条。' +
+      '投资经理取自天天基金公开资料。');
     h += subBlock('新增 QDII-FOF 基金', pub.filter(function (i) { return i.fof; }),
       '名称含 FOF 的 QDII 公募基金');
     h += '</div>';
 
     elContent.innerHTML = h;
     layoutMasonry();
+  }
+
+  function render() {
+    if (state.view === 'mgr') { renderRank(); return; }
+    renderList();
   }
 
   function colCount() {
@@ -190,12 +313,27 @@
     elUpdated.textContent = DATA.generated_at ? ('数据更新 ' + DATA.generated_at) : '';
   }
 
+  function paintTabs() {
+    [].forEach.call(elTabs.querySelectorAll('.tab'), function (t) {
+      t.classList.toggle('active', t.getAttribute('data-window') === state.win);
+    });
+    if (elViews) {
+      [].forEach.call(elViews.querySelectorAll('.vbtn'), function (b) {
+        b.classList.toggle('active', b.getAttribute('data-view') === state.view);
+      });
+    }
+  }
+
   function setWin(w) {
     state.win = w;
-    [].forEach.call(elTabs.querySelectorAll('.tab'), function (t) {
-      t.classList.toggle('active', t.getAttribute('data-window') === w);
-    });
+    paintTabs();
     try { history.replaceState(null, '', '#' + w); } catch (err) { /* file:// 下不可用，忽略 */ }
+    render();
+  }
+
+  function setView(v) {
+    state.view = v;
+    paintTabs();
     render();
   }
 
@@ -213,7 +351,33 @@
     setWin(btn.getAttribute('data-window'));
   });
 
+  if (elViews) {
+    elViews.addEventListener('click', function (e) {
+      var btn = e.target.closest('.vbtn');
+      if (!btn) return;
+      setView(btn.getAttribute('data-view'));
+    });
+  }
+
   elContent.addEventListener('click', function (e) {
+    var sb = e.target.closest('.sbtn');
+    if (sb) {
+      state.rankScope = sb.getAttribute('data-scope');
+      render();
+      return;
+    }
+
+    var rn = e.target.closest('.rname');
+    if (rn) {
+      var nm = rn.getAttribute('data-name') || '';
+      if (nm) {
+        state.q = nm;
+        elQ.value = nm;
+        render();
+      }
+      return;
+    }
+
     var head = e.target.closest('.card-head');
     if (head) { head.parentNode.classList.toggle('closed'); return; }
 
@@ -251,10 +415,10 @@
 
   (function initWin() {
     var h = (location.hash || '').replace('#', '');
-    if (['m1', 'm3', 'm6'].indexOf(h) >= 0) state.win = h;
-    [].forEach.call(elTabs.querySelectorAll('.tab'), function (t) {
-      t.classList.toggle('active', t.getAttribute('data-window') === state.win);
-    });
+    if (h === 'mgr') state.view = 'mgr';
+    else if (h === 'mgr-all') { state.view = 'mgr'; state.rankScope = 'all'; }
+    else if (['m1', 'm3', 'm6'].indexOf(h) >= 0) state.win = h;
+    paintTabs();
   })();
 
   var rt;

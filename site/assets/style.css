@@ -107,23 +107,33 @@ a{color:inherit;text-decoration:none}
 
 @media (max-width:760px){
   html,body{overflow-x:hidden}
+  .wrap{padding:0 14px}
+  .topbar .wrap{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap;gap:6px}
+  .brand .sub{display:none}
+  .brand h1{font-size:17px}
+  .tabsbar .wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:8px}
   .tabs{flex-wrap:wrap;gap:4px}
-  .tab{padding:6px 9px;font-size:12.5px}
-  .searchbox{flex:1 1 100%;min-width:0}
+  .tab{padding:6px 10px;font-size:13px}
+  .views{order:3}
+  .searchbox{flex:1 1 100%;min-width:0;order:2}
+  .searchbox input{width:100%}
   .block-head{flex-wrap:wrap;gap:4px}
   .block-head .tag{font-size:11.5px}
+  .block-head .scope{margin-left:0}
   .sub-head{flex-wrap:wrap}
-  .wrap{padding:0 14px}
-  .topbar .wrap{height:auto;padding:12px 0;flex-wrap:wrap;gap:6px}
-  .brand .sub{display:none}
-  .tabsbar .wrap{height:auto;flex-wrap:wrap;padding:8px 0;gap:8px}
-  .tab{padding:6px 10px;font-size:13px}
-  .searchbox input{width:100%}
-  .searchbox{flex:1;min-width:180px}
   .grid{grid-template-columns:1fr}
   .overview{gap:8px}
   .stat{flex:1;min-width:calc(50% - 4px);padding:10px 12px}
   .stat .v{font-size:18px}
+}
+
+@media (max-width:760px){
+  .views{order:3}
+  .vbtn{padding:5px 10px;font-size:12.5px}
+  .rrow{grid-template-columns:32px minmax(0,1fr) 48px;gap:8px;padding:10px 12px}
+  .rrow .rprod{grid-column:1/-1;padding-left:32px;font-size:11.5px}
+  .rrow.rhead .rprod{display:none}
+  .rrow.rhead{grid-template-columns:32px minmax(0,1fr) 48px}
 }
 
 .row2 .src{color:#9a938c}
@@ -151,3 +161,47 @@ mark{background:#ffe9a8;color:inherit;padding:0 1px;border-radius:2px}
 .searchmeta{margin:20px 0 2px;padding:10px 14px;background:#fff;border:1px solid var(--red-line);border-radius:10px;
   color:var(--ink-2);font-size:13px}
 .searchmeta b{color:var(--red);font-variant-numeric:tabular-nums}
+
+/* ---------- 视图切换 ---------- */
+.views{display:inline-flex;background:#f2eeea;border-radius:8px;padding:2px;gap:2px;flex:none}
+.vbtn{
+  appearance:none;border:none;background:transparent;cursor:pointer;font-family:inherit;
+  font-size:13px;color:var(--ink-2);padding:5px 12px;border-radius:6px;transition:.15s;white-space:nowrap;
+}
+.vbtn:hover{color:var(--red)}
+.vbtn.active{background:#fff;color:var(--red);font-weight:600;box-shadow:0 1px 2px rgba(27,26,25,.08)}
+
+/* ---------- 投资经理 ---------- */
+.item .row2 .jl{color:#2f6f86}
+.item .row2 .jl.none{color:#b8b1a9}
+.tagrow .jl{}
+
+/* ---------- 经理排行 ---------- */
+.block-head .scope{margin-left:auto;display:inline-flex;background:#f2eeea;border-radius:7px;padding:2px;gap:2px;align-self:center}
+.sbtn{appearance:none;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:12px;
+  color:var(--ink-2);padding:4px 10px;border-radius:5px;transition:.15s;white-space:nowrap}
+.sbtn:hover{color:var(--red)}
+.sbtn.active{background:#fff;color:var(--red);font-weight:600;box-shadow:0 1px 2px rgba(27,26,25,.08)}
+.ranklist{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-top:14px}
+.rrow{display:grid;grid-template-columns:44px minmax(140px,1.05fr) 62px minmax(0,2.6fr);gap:12px;align-items:start;
+  padding:11px 16px;border-top:1px solid #f5f1ed}
+.rrow:first-child{border-top:none}
+.rrow.rhead{background:#fcfaf8;color:var(--muted);font-size:11.5px;padding:8px 16px;letter-spacing:.3px}
+.rrow.rhead .rnum,.rrow.rhead .rwho,.rrow.rhead .rprod{font-weight:500}
+.ranklist .rrow:not(.rhead):hover{background:var(--red-soft)}
+.rk{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#8a8078;background:#f2eeea}
+.rk.t3{background:var(--red);color:#fff}
+.rk.t2{background:#fbe3e4;color:var(--red)}
+.rrow.rhead .rk{background:transparent;color:var(--muted);font-weight:500;justify-content:flex-start;width:auto;height:auto}
+.rwho{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rwho b{font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.4}
+.rwho b:hover{color:var(--red);text-decoration:underline}
+.rwho i{font-style:normal;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnum{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;padding-top:2px}
+.rnum em{font-style:normal;color:var(--red);font-weight:700;font-size:15px;margin-right:2px}
+.rhead .rnum{text-align:right}
+.rprod{font-size:12px;line-height:1.75;color:var(--ink-2);min-width:0}
+.rprod a{color:var(--ink-2);border-bottom:1px dotted #d9d2cb;margin-right:10px;display:inline-block}
+.rprod a:hover{color:var(--red);border-bottom-color:var(--red)}
+
